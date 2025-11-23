@@ -1,1 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christoffer Haas | Especialista em Monitoramento</title>
+    
+    <!-- React & Babel Standalone -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Custom Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .float-animation { animation: float 6s ease-in-out infinite; }
+        
+        .bg-grid-pattern {
+            background-image: linear-gradient(to right, #1f2937 1px, transparent 1px),
+            linear-gradient(to bottom, #1f2937 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+        }
+        
+        /* Hide scrollbar for cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050608;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4B5563;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        zabbix: '#D32D3B', 
+                        grafana: '#F9B523',
+                        docker: '#2496ED',
+                        primary: '#10B981', // Emerald Green
+                        dark: '#0B0C10',
+                        darker: '#050608',
+                        card: '#111216'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-darker text-gray-300 antialiased">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Ícones Lucide (Mapeamento para React)
+        const Icons = {
+            Monitor: () => <i data-lucide="monitor" className="w-6 h-6"></i>,
+            Cpu: () => <i data-lucide="cpu" className="w-6 h-6"></i>,
+            Brain: () => <i data-lucide="brain-circuit" className="w-6 h-6"></i>,
+            Server: () => <i data-lucide="server" className="w-6 h-6"></i>,
+            Terminal: () => <i data-lucide="terminal" className="w-6 h-6"></i>,
+            Shield: () => <i data-lucide="shield-check" className="w-6 h-6"></i>,
+            MessageSquare: () => <i data-lucide="message-square" className="w-6 h-6"></i>,
+            Activity: () => <i data-lucide="activity" className="w-6 h-6"></i>,
+            Github: () => <i data-lucide="github" className="w-5 h-5"></i>,
+            Linkedin: () => <i data-lucide="linkedin" className="w-5 h-5"></i>,
+            Mail: () => <i data-lucide="mail" className="w-5 h-5"></i>,
+            ExternalLink: () => <i data-lucide="external-link" className="w-4 h-4"></i>,
+            Menu: () => <i data-lucide="menu" className="w-6 h-6"></i>,
+            X: () => <i data-lucide="x" className="w-6 h-6"></i>,
+            CheckCircle: () => <i data-lucide="check-circle-2" className="w-5 h-5 text-primary"></i>
+        };
+
+        // Componente de Navegação
+        const Navbar = () => {
+            const [isOpen, setIsOpen] = useState(false);
+            const [scrolled, setScrolled] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const navLinks = [
+                { name: 'Sobre', href: '#about' },
+                { name: 'Stack', href: '#stack' },
+                { name: 'Projetos', href: '#projects' },
+                { name: 'Certificações', href: '#certs' },
+            ];
+
+            return (
+                <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-darker/90 backdrop-blur-md border-b border-gray-800 py-4' : 'bg-transparent py-6'}`}>
+                    <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+                        <a href="#" className="text-2xl font-bold text-white tracking-tighter flex items-center gap-2">
+                            <span className="text-primary">&lt;</span>Christoffer<span className="text-primary">/&gt;</span>
+                        </a>
+
+                        {/* Desktop Menu */}
+                        <div className="hidden md:flex gap-8">
+                            {navLinks.map(link => (
+                                <a key={link.name} href={link.href} className="text-sm font-medium hover:text-primary transition-colors">
+                                    {link.name}
+                                </a>
+                            ))}
+                            <a href="#contact" className="bg-primary/10 text-primary px-4 rounded-full text-sm font-semibold hover:bg-primary hover:text-white transition-all border border-primary/20">
+                                Contato
+                            </a>
+                        </div>
+
+                        {/* Mobile Toggle */}
+                        <button className="md:hidden text-white" onClick={() => setIsOpen(!isOpen)}>
+                            {isOpen ? <Icons.X /> : <Icons.Menu />}
+                        </button>
+                    </div>
+
+                    {/* Mobile Menu */}
+                    {isOpen && (
+                        <div className="md:hidden absolute top-full left-0 w-full bg-card border-b border-gray-800 p-6 flex flex-col gap-4 shadow-2xl">
+                            {navLinks.map(link => (
+                                <a key={link.name} href={link.href} onClick={() => setIsOpen(false)} className="text-lg font-medium text-gray-300">
+                                    {link.name}
+                                </a>
+                            ))}
+                        </div>
+                    )}
+                </nav>
+            );
+        };
+
+        // Hero Section
+        const Hero = () => {
+            return (
+                <section id="about" className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+                    {/* Background Grid */}
+                    <div className="absolute inset-0 bg-grid-pattern opacity-20"></div>
+                    
+                    {/* Glow Effect */}
+                    <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[128px] -z-10"></div>
+                    <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-[128px] -z-10"></div>
+
+                    <div className="max-w-5xl mx-auto px-6 text-center relative z-10">
+                        <div className="inline-block mb-4 px-3 py-1 bg-gray-800/50 rounded-full border border-gray-700 backdrop-blur-sm">
+                            <span className="text-primary text-xs font-mono tracking-wider uppercase">Disponível para novos projetos</span>
+                        </div>
+                        
+                        <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight tracking-tight">
+                            Observabilidade <br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-500">Inteligente</span>
+                        </h1>
+                        
+                        <p className="text-lg md:text-xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+                            Transformo dados brutos de infraestrutura em eficiência operacional. Especialista na integração de <span className="text-white font-semibold">Zabbix</span>, <span className="text-white font-semibold">Grafana</span> e <span className="text-white font-semibold">IA</span> para eliminar o trabalho manual.
+                        </p>
+                        
+                        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                            <a href="#projects" className="px-8 py-4 bg-primary text-darker font-bold rounded-lg hover:bg-emerald-400 transition-transform hover:scale-105 flex items-center justify-center gap-2">
+                                Ver Projetos <Icons.Activity />
+                            </a>
+                            <a href="https://www.linkedin.com/in/christoffer-haas-da-silva-242b031b2" target="_blank" className="px-8 py-4 bg-gray-800 text-white font-bold rounded-lg hover:bg-gray-700 transition-transform border border-gray-700 flex items-center justify-center gap-2">
+                                LinkedIn <Icons.Linkedin />
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // Stack Section
+        const Stack = () => {
+            const techs = [
+                { name: 'Zabbix', color: 'text-zabbix', desc: 'Monitoramento Avançado & LLD' },
+                { name: 'Grafana', color: 'text-grafana', desc: 'Visualização de Dados' },
+                { name: 'Docker', color: 'text-docker', desc: 'Containerização' },
+                { name: 'n8n', color: 'text-pink-500', desc: 'Automação de Workflow' },
+                { name: 'Typebot', color: 'text-blue-400', desc: 'Chatbots Conversacionais' },
+                { name: 'GLPI', color: 'text-indigo-400', desc: 'Gestão de Serviços (ITSM)' },
+            ];
+
+            return (
+                <section id="stack" className="py-20 bg-dark">
+                    <div className="max-w-7xl mx-auto px-6">
+                        <div className="text-center mb-16">
+                            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Arsenal Tecnológico</h2>
+                            <p className="text-gray-400">Ferramentas que domino para construir ecossistemas robustos.</p>
+                        </div>
+
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                            {techs.map((tech, idx) => (
+                                <div key={idx} className="bg-card p-6 rounded-xl border border-gray-800 hover:border-gray-700 transition-all hover:-translate-y-2 group">
+                                    <div className={`text-4xl font-bold mb-3 ${tech.color} group-hover:scale-110 transition-transform duration-300`}>
+                                        <div className="h-12 flex items-center justify-center font-mono">
+                                            {tech.name[0]}
+                                        </div>
+                                    </div>
+                                    <h3 className="text-white font-semibold">{tech.name}</h3>
+                                    <p className="text-xs text-gray-500 mt-1">{tech.desc}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // Project Card Component
+        const ProjectCard = ({ title, category, description, tags, icon: Icon, highlight }) => (
+            <div className={`bg-card rounded-2xl overflow-hidden border ${highlight ? 'border-primary/30 shadow-[0_0_30px_rgba(16,185,129,0.1)]' : 'border-gray-800'} group hover:border-gray-600 transition-all`}>
+                <div className="h-48 bg-gray-900/50 flex items-center justify-center relative overflow-hidden">
+                    {/* Background Abstract Element */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-gray-800/20 to-transparent"></div>
+                    
+                    {/* Icon Representation */}
+                    <div className="relative z-10 transform group-hover:scale-110 transition-transform duration-500">
+                        <div className={`p-6 rounded-full ${highlight ? 'bg-primary/20 text-primary' : 'bg-gray-800 text-gray-400'}`}>
+                            <Icon />
+                        </div>
+                    </div>
+                    
+                    <div className="absolute top-4 right-4">
+                        <span className="text-xs font-mono px-2 py-1 rounded bg-black/50 border border-gray-700 text-gray-300">
+                            {category}
+                        </span>
+                    </div>
+                </div>
+                
+                <div className="p-8 flex flex-col h-full justify-between">
+                    <div>
+                        <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-primary transition-colors">{title}</h3>
+                        <p className="text-gray-400 mb-6 leading-relaxed text-sm">
+                            {description}
+                        </p>
+                    </div>
+                    
+                    <div className="flex flex-wrap gap-2 mt-4">
+                        {tags.map(tag => (
+                            <span key={tag} className="px-3 py-1 text-xs rounded-full bg-gray-800 text-gray-300 border border-gray-700">
+                                {tag}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
+
+        // Projects Section
+        const Projects = () => {
+            const projects = [
+                {
+                    title: "Sentinela AI",
+                    category: "Inteligência Artificial",
+                    description: "Um agente conversacional revolucionário integrado ao Zabbix via API do Gemini. Permite que gestores consultem status de CPU, incidentes e métricas usando linguagem natural, além de gerar relatórios proativos com sugestões de correção.",
+                    tags: ["Zabbix API", "Google Gemini", "Python/JS", "Webhooks"],
+                    icon: () => <div className="scale-150"><Icons.Brain /></div>,
+                    highlight: true
+                },
+                {
+                    title: "Ecossistema Grafana",
+                    category: "Observabilidade",
+                    description: "Dashboards executivos e técnicos para monitoramento de containers Docker e Links de Internet. Utiliza variáveis dinâmicas para alternar entre visualizações e alertas visuais baseados em thresholds críticos.",
+                    tags: ["Grafana", "Docker", "Zabbix", "Data Viz"],
+                    icon: () => <div className="scale-150"><Icons.Activity /></div>,
+                    highlight: false
+                },
+                {
+                    title: "Automação Service Desk",
+                    category: "Automação",
+                    description: "Bot completo integrado à API do GLPI para triagem automática. Realiza abertura de chamados, validação de soluções e pesquisas de satisfação diretamente via WhatsApp, reduzindo o tempo de resposta da equipe.",
+                    tags: ["Typebot", "GLPI API", "n8n", "WhatsApp"],
+                    icon: () => <div className="scale-150"><Icons.MessageSquare /></div>,
+                    highlight: false
+                }
+            ];
+
+            return (
+                <section id="projects" className="py-24 relative">
+                    <div className="max-w-7xl mx-auto px-6">
+                        <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-4">
+                            <div>
+                                <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">Projetos em <span className="text-primary">Destaque</span></h2>
+                                <p className="text-gray-400 max-w-xl">Soluções reais aplicadas para resolver problemas complexos de infraestrutura.</p>
+                            </div>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {projects.map((project, idx) => (
+                                <ProjectCard key={idx} {...project} />
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // Certifications
+        const Certifications = () => (
+            <section id="certs" className="py-20 bg-card border-y border-gray-800">
+                <div className="max-w-4xl mx-auto px-6 text-center">
+                    <h2 className="text-3xl font-bold text-white mb-12">Validação Técnica</h2>
+                    
+                    <div className="relative inline-block group w-full max-w-2xl">
+                        <div className="absolute -inset-1 bg-gradient-to-r from-red-600 to-red-900 rounded-2xl blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
+                        <div className="relative bg-darker border border-gray-800 p-8 rounded-xl flex flex-col items-center md:flex-row md:gap-8 md:text-left hover:border-red-500/50 transition-colors">
+                            <div className="bg-red-600/10 p-4 rounded-full text-red-500 mb-4 md:mb-0 shrink-0">
+                                <div className="scale-125"><Icons.Shield /></div>
+                            </div>
+                            <div>
+                                <h3 className="text-2xl font-bold text-white">Zabbix 6.0 Certified Specialist</h3>
+                                <p className="text-gray-400 mt-2">Certificação oficial focada em monitoramento distribuído, construção de templates avançados e descoberta de baixo nível (LLD).</p>
+                                <div className="mt-4 flex gap-4 text-sm text-gray-500 font-mono">
+                                    <span>ID: CS-2401-01</span>
+                                    <span>•</span>
+                                    <span>Jan 2024</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        // Footer
+        const Footer = () => (
+            <footer id="contact" className="bg-darker pt-20 pb-10 border-t border-gray-900">
+                <div className="max-w-5xl mx-auto px-6 text-center">
+                    <h2 className="text-4xl font-bold text-white mb-6">Vamos construir algo incrível?</h2>
+                    <p className="text-gray-400 mb-10 max-w-xl mx-auto">
+                        Estou disponível para discutir como melhorar a observabilidade da sua infraestrutura ou automatizar seus processos de suporte.
+                    </p>
+                    
+                    <div className="flex flex-wrap justify-center gap-6 mb-16">
+                        <a href="mailto:chriscimol@gmail.com" className="flex items-center gap-2 text-gray-300 hover:text-primary transition-colors bg-gray-800 px-4 py-2 rounded-lg">
+                            <Icons.Mail /> Email
+                        </a>
+                        <a href="https://www.linkedin.com/in/christoffer-haas-da-silva-242b031b2" className="flex items-center gap-2 text-gray-300 hover:text-primary transition-colors bg-gray-800 px-4 py-2 rounded-lg">
+                            <Icons.Linkedin /> LinkedIn
+                        </a>
+                        <a href="https://github.com/christoffer-apis-jsons-etc/" className="flex items-center gap-2 text-gray-300 hover:text-primary transition-colors bg-gray-800 px-4 py-2 rounded-lg">
+                            <Icons.Github /> GitHub
+                        </a>
+                    </div>
+                    
+                    <div className="text-sm text-gray-600 border-t border-gray-900 pt-8">
+                        <p>&copy; 2025 Christoffer Haas. Todos os direitos reservados.</p>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const App = () => {
+            useEffect(() => {
+                lucide.createIcons();
+            }, []);
+
+            return (
+                <div className="bg-darker min-h-screen text-gray-200 selection:bg-primary/30 selection:text-white pb-10">
+                    <Navbar />
+                    <main>
+                        <Hero />
+                        <Stack />
+                        <Projects />
+                        <Certifications />
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
